@@ -1,6 +1,6 @@
-# R440 — Jualan Suntik Sosmed Tanpa Ribet
+# es.em.em — Jualan Suntik Sosmed Tanpa Ribet
 
-R440 itu **website buat jualan layanan sosmed** — followers, likes, views, reaksi channel WhatsApp, dan 500+ layanan lainnya. Kamu jadi reseller: beli murah dari provider, jual lebih mahal, selisihnya jadi untung kamu.
+es.em.em itu **website buat jualan layanan sosmed** — followers, likes, views, reaksi channel WhatsApp, dan 500+ layanan lainnya. Kamu jadi reseller: beli murah dari provider, jual lebih mahal, selisihnya jadi untung kamu.
 
 Cocok buat kamu yang mau mulai jualan suntik sosmed tapi nggak mau bikin website dari nol.
 
@@ -35,7 +35,7 @@ API key itu semacam "kata sandi" biar website kamu bisa ngobrol sama SMMPanelMu.
 
 ### Langkah 2 — Deploy website ke Vercel (1 klik)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Reski440/r440)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Reski440/es.em.em)
 
 1. Klik tombol **Deploy with Vercel** di atas.
 2. Login Vercel (kalau belum), lalu klik **Create**.
