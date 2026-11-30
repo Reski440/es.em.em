@@ -1,75 +1,107 @@
-# R440 — Suntik Sosmed Murah
+# R440 — Jualan Suntik Sosmed Tanpa Ribet
 
-Storefront reseller SMM panel (followers, likes, views, reaksi channel WhatsApp,
-dan 500+ layanan lainnya). Katalog diambil live dari provider via API v2, dengan
-fallback ke snapshot lokal kalau provider tidak merespons.
+R440 itu **website buat jualan layanan sosmed** — followers, likes, views, reaksi channel WhatsApp, dan 500+ layanan lainnya. Kamu jadi reseller: beli murah dari provider, jual lebih mahal, selisihnya jadi untung kamu.
 
-Order v1 dilakukan lewat WhatsApp (tanpa auto-fulfillment) — pesanan diproses
-manual setelah pembayaran dikonfirmasi.
+Cocok buat kamu yang mau mulai jualan suntik sosmed tapi nggak mau bikin website dari nol.
 
-## Fitur
+## Cara kerjanya (dan cara kamu dapat duit)
 
-- Landing page: hero, statistik, chip platform, layanan populer, cara order, FAQ
-- `/layanan`: katalog lengkap 544 layanan — cari berdasarkan nama + filter platform
-- `/order?service=ID`: form order (link target, jumlah min–max, total harga live)
-  lalu lanjut ke WhatsApp dengan pesan terisi otomatis
-- `/lacak`: cek status order berdasarkan ID order provider
-- Harga jual = tarif provider × 2, dibulatkan ke atas ke kelipatan Rp 100,
-  minimal Rp 500 per 1.000 unit
+1. Orang buka website kamu, pilih layanan, isi link target + jumlah.
+2. Dia klik **Pesan via WhatsApp** — chat langsung masuk ke nomor WA kamu.
+3. Kamu konfirmasi ordernya, dia **bayar dulu ke kamu** (transfer / DANA / QRIS, terserah kamu).
+4. Kamu teruskan ordernya ke provider (SMMPanelMu) pakai saldo panel kamu.
+5. Provider yang kirim layanannya. Customer bisa lacak sendiri di halaman **Lacak Pesanan**.
 
-## Setup
+**Contoh untungnya:** orang beli 1.000 reaksi channel WhatsApp, dia bayar Rp 1.100 ke kamu. Kamu keluar Rp 509 ke provider. **Untung kamu sekitar Rp 590** per order. Makin banyak order, makin besar untungnya.
 
-```bash
-npm install
-cp .env.example .env.local
-# isi SMM_API_KEY di .env.local dengan API key provider Anda
-npm run dev
+> Order di website ini **sengaja manual lewat WhatsApp**, bukan otomatis. Tujuannya biar orang asing nggak bisa nguras saldo panel kamu seenaknya. Kamu yang pegang kendali penuh.
+
+## Yang kamu butuhkan (3 hal)
+
+1. **Akun SMMPanelMu** (providernya) — daftar gratis di [smmpanelmu.com](https://smmpanelmu.com). Ini tempat kamu beli layanannya.
+2. **Akun Vercel** (tempat websitenya di-hosting) — daftar gratis di [vercel.com](https://vercel.com). Nggak perlu kartu kredit.
+3. **Nomor WhatsApp** — buat nerima order dari customer.
+
+## Cara pasang (10 menit)
+
+### Langkah 1 — Ambil API key dari SMMPanelMu
+
+API key itu semacam "kata sandi" biar website kamu bisa ngobrol sama SMMPanelMu.
+
+1. Login ke [smmpanelmu.com](https://smmpanelmu.com).
+2. Buka menu **API** (atau langsung ke smmpanelmu.com/api).
+3. Klik **Generate API Key**.
+4. Salin key-nya, simpan baik-baik. **Jangan dishare ke siapa pun** — key ini sama kayak password.
+
+### Langkah 2 — Deploy website ke Vercel (1 klik)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Reski440/r440)
+
+1. Klik tombol **Deploy with Vercel** di atas.
+2. Login Vercel (kalau belum), lalu klik **Create**.
+3. Waktu ditanya Environment Variables, isi dua ini:
+   - `SMM_API_KEY` → tempel API key dari Langkah 1
+   - `SMM_API_URL` → `https://smmpanelmu.com/api/v2`
+4. Klik **Deploy**, tunggu sampai selesai. Website kamu langsung online.
+
+### Langkah 3 — Ganti nomor WhatsApp jadi nomor kamu
+
+Secara default, tombol order di website ini mengarah ke nomor contoh. Ganti dengan nomor kamu:
+
+1. Di GitHub repo ini, buka file-file berikut dan ganti angkanya:
+   - `app/order/page.tsx` (baris 8)
+   - `app/layout.tsx` (baris 11)
+   - `app/page.tsx` (baris 6)
+2. Cari tulisan `const WA_NUMBER = "6288245407107"` dan ganti `6288245407107` dengan nomor WA kamu **tanpa tanda + dan tanpa spasi** (contoh: `6281234567890`).
+3. Simpan. Vercel akan update websitenya sendiri dalam 1–2 menit.
+
+### Langkah 4 — Top-up saldo panel
+
+Sebelum ada order yang bisa diproses, saldo SMMPanelMu kamu harus ada isinya.
+
+1. Login ke SMMPanelMu, buka halaman **Deposit**.
+2. Top-up via **QRIS** (bisa bayar pakai GoPay, OVO, DANA, ShopeePay, m-banking).
+3. Minimal top-up **Rp 1.000**, saldo masuk **instan otomatis**.
+4. Catatan: ada biaya admin QRIS 0,7% + Rp 500. Jadi top-up Rp 1.000 total bayarnya Rp 1.507. **Lebih hemat top-up Rp 10.000 sekaligus** (total Rp 10.570) daripada Rp 1.000 berkali-kali.
+
+> Saldo deposit **tidak bisa di-refund**, jadi top-up secukupnya dulu. Mulai dari Rp 10.000–Rp 20.000 buat ngetes.
+
+## Cara ubah harga jual
+
+Harga jual di website ini = **harga provider × 2**, dibulatkan ke atas ke kelipatan Rp 100, minimal Rp 500 per 1.000.
+
+Mau ubah? Buka file `lib/pricing.ts`, baris 36:
+
+```ts
+return Math.max(500, Math.ceil((r * 2) / 100) * 100);
 ```
 
-Buka http://localhost:3000
+- Ganti angka `2` kalau mau ubah kelipatannya (misal `1.5` buat untung lebih tipis tapi harga lebih murah).
+- Ganti angka `500` kalau mau ubah harga minimalnya.
 
-## Environment variables
+## Fitur-fiturnya
 
-| Variabel | Keterangan |
-| --- | --- |
-| `SMM_API_KEY` | API key provider SMM (wajib, server-side saja) |
-| `SMM_API_URL` | Endpoint API provider, default `https://smmpanelmu.com/api/v2` |
+- **Halaman utama** — layanan populer, cara order, FAQ
+- **/layanan** — katalog lengkap 544 layanan, bisa dicari dan difilter per platform (Instagram, TikTok, WhatsApp, YouTube, dan lain-lain)
+- **/order** — form order: isi link + jumlah, harga total langsung kelihatan, lanjut ke WhatsApp
+- **/lacak** — customer bisa cek status ordernya pakai ID order dari provider
+- **Harga live** — katalog diambil langsung dari provider, jadi kalau provider update harga, website ikut update (ada cadangan lokal kalau provider lagi nggak merespons)
 
-**Keamanan:** API key hanya dibaca server-side (`process.env` di `lib/provider.ts`
-dan API routes). Key TIDAK PERNAH dikirim ke browser, tidak ada di kode, README,
-atau file yang di-commit. `.env*` sudah masuk `.gitignore`.
+## Yang perlu kamu tahu
 
-## API routes (server-side)
+- **Tanpa modal pun bisa**, tapi lebih lambat: customer bayar kamu dulu, baru kamu top-up panel pakai uang itu, lalu teruskan ordernya. Kumpulin beberapa bayaran dulu baru top-up Rp 10.000+ sekaligus biar biayanya kecil. Kasih tahu customer prosesnya butuh beberapa jam, bukan instan.
+- **Saldo panel itu uang kamu.** Tiap order motong saldo. Jangan top-up besar-besaran sebelum ada customer.
+- **API key jangan pernah di-share atau di-commit ke repo.** Key cuma disimpan di setting Vercel (Environment Variables) dan file `.env.local` di komputermu — keduanya tidak ikut ter-upload ke GitHub.
+- Layanan SMM kadang bisa berkurang sendiri (misal followers turun). Cek di SMMPanelMu layanan mana yang ada garansi/refill sebelum kamu jual.
 
-- `GET /api/services` — daftar layanan + `sellingPricePer1000`, cache 10 menit,
-  fallback ke `data/services-snapshot.json`
-- `GET /api/order-status?id=XXX` — status order dari provider
+## Buat yang ngerti coding
 
-Tidak ada endpoint yang membuat order — v1 sengaja tanpa auto-fulfillment agar
-saldo provider tidak bisa terkuras otomatis.
+- Next.js 14 (App Router) + TypeScript + Tailwind CSS
+- Semua komunikasi ke provider terjadi **server-side** (`lib/provider.ts` + API routes) — API key tidak pernah sampai ke browser
+- API routes: `GET /api/services` (katalog + harga jual, cache 10 menit, fallback ke `data/services-snapshot.json`), `GET /api/order-status?id=XXX` (status order)
+- Tidak ada endpoint pembuatan order — sengaja, biar saldo tidak bisa terkuras otomatis
+- Jalankan lokal: `npm install`, salin `.env.example` jadi `.env.local` dan isi `SMM_API_KEY`, lalu `npm run dev`
 
-## Deploy
+## Lisensi
 
-```bash
-npm run build
-npm run start
-```
-
-Di Vercel: import repo, lalu set environment variables `SMM_API_KEY` dan
-`SMM_API_URL` di dashboard (jangan commit `.env.local`).
-
-## Struktur
-
-```
-app/
-  page.tsx            landing
-  layanan/page.tsx    katalog + pencarian + filter platform
-  order/page.tsx      form order -> WhatsApp
-  lacak/page.tsx      lacak status order
-  api/services/       proxy live ke provider (cache 10 menit)
-  api/order-status/   proxy status order
-components/ServiceCard.tsx
-data/services-snapshot.json   snapshot 544 layanan (fallback)
-lib/pricing.ts        harga jual, format IDR, klasifikasi platform
-lib/provider.ts       komunikasi server-side ke provider
-```
+MIT — silakan dipakai, diubah, dan dibagikan.
